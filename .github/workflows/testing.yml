@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: ['*']
+
+jobs:
+  CI-common-infrastructure:
+    uses: AssilBelhouen/testingwork/.github/workflows/CI-common-infrastructure.yml@pipeline
+    secrets: inherit
+  CI-user-service:
+    uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
+    with:
+      service: user-service
+      image_name: user-service
+      image_tag: latest
+      path: Services/user-service
+    secrets: inherit
+  CI-Games-service:
+    uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
+    with:
+      service: Games-service
+      image_name: games-service
+      image_tag: latest
+      path: Services/Games-service
+    secrets: inherit
+  CI-community-service:
+    uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
+    with:
+      service: community-service
+      image_name: community-service
+      path: Services/community-service
+      image_tag: latest
+    secrets: inherit

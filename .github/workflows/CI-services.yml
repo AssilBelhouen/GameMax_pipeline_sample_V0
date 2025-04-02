@@ -39,7 +39,7 @@ jobs:
       - name: Set service path
         id: set_path
         run: |
-          # Use workflow_call input if available, otherwise use default
+          # Use workflow_call input if available, otherwise use default 
           SERVICE_PATH="${{ inputs.path || inputs.service }}"
           echo "service_path=$SERVICE_PATH" >> $GITHUB_OUTPUT
           

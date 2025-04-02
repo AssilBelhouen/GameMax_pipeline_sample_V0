@@ -13,4 +13,4 @@ jobs:
       - name: Run tests
         run: echo "Running tests on branch ${{ github.ref }}"
   call-shared-workflow:
-    uses: AssilBelhouen/testingwork/.github/workflows/shared-workflow.yml@main
+    uses: AssilBelhouen/testingwork/.github/workflows/shared-workflow.yml@workflows

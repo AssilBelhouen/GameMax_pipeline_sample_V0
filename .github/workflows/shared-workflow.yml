@@ -1,9 +1,10 @@
 name: Debug Workflow
 
 on:
+  workflow_call: {}  
   push:
     branches:
-      - '*'  # Trigger on asy branch
+      - '*'
 
 jobs:
   debug:

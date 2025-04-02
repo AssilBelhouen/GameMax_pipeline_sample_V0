@@ -1,0 +1,100 @@
+name: CI :Service
+on:
+  workflow_call: 
+    inputs:
+      service:
+        required: true
+        type: string
+      image_name:
+        required: true
+        type: string
+      image_tag:
+        required: true
+        type: string
+      path:
+        required: true
+        type: string
+  push:
+    branches: [ '*' ]
+    paths:
+      - 'Services/**'
+  pull_request:
+    branches: [ '*' ]
+    paths:
+      - 'Services/**'
+  workflow_dispatch:
+
+
+jobs:
+  check-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      service_changed: ${{ steps.filter.outputs.service_changed }}
+      service_path: ${{ steps.set_path.outputs.service_path }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Set service path
+        id: set_path
+        run: |
+          # Use workflow_call input if available, otherwise use default
+          SERVICE_PATH="${{ inputs.path || inputs.service }}"
+          echo "service_path=$SERVICE_PATH" >> $GITHUB_OUTPUT
+          
+      - name: Check for changes
+        id: filter
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            echo "service_changed=true" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event_name }}" == "workflow_call" ]; then
+            echo "service_changed=true" >> $GITHUB_OUTPUT
+          else
+            SERVICE_PATH="${{ steps.set_path.outputs.service_path }}"
+            # Get the base ref based on event type
+            if [ "${{ github.event_name }}" == "pull_request" ]; then
+              BASE_REF=${{ github.event.pull_request.base.ref }}
+            else
+              BASE_REF=${{ github.event.before }}
+            fi
+            
+            # Check if service directory has changes
+            git diff --name-only $BASE_REF HEAD | grep -q "^$SERVICE_PATH/" && CHANGED=true || CHANGED=false
+            echo "service_changed=$CHANGED" >> $GITHUB_OUTPUT
+          fi
+
+  Scanning-phase:
+    needs: check-changes
+    if: needs.check-changes.outputs.service_changed == 'true'
+    uses: ./.github/workflows/trivy-scan.yml
+    with:
+      service: ${{ needs.check-changes.outputs.service_path }}
+
+  Building-phase:
+    needs: Scanning-phase
+    uses: ./.github/workflows/build-maven.yml
+    with:
+      service: ${{ needs.check-changes.outputs.service_path }}
+
+  Deploying-phase:
+    needs: Building-phase
+    uses: ./.github/workflows/build-docker.yml
+    with:
+      image_name: ${{ inputs.image_name || needs.check-changes.outputs.service_path }}
+      image_tag: ${{ inputs.image_tag || 'latest' }}
+      jar_file_path: ${{ needs.check-changes.outputs.service_path }}
+      push_image: true
+    secrets:
+      DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+
+  Deploy2-phase:
+    needs: Building-phase
+    uses: ./.github/workflows/build-docker2.yml
+    with:
+      image_name: ${{ inputs.image_name || needs.check-changes.outputs.service_path }}
+      image_tag: 2
+      jar_file_path: ${{ needs.check-changes.outputs.service_path }}
+      push_image: true
+    secrets:
+      DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}

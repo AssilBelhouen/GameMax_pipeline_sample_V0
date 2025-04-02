@@ -1,0 +1,29 @@
+name: Trivy Scan
+on:
+  workflow_call:
+    inputs:
+      service:
+        required: true
+        type: string
+
+jobs:
+  trivy-scan:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - name: Install Trivy
+            run: |
+              sudo apt-get update -y
+              sudo apt-get install -y wget apt-transport-https gnupg lsb-release
+              wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo gpg --dearmor -o /usr/share/keyrings/trivy-archive-keyring.gpg
+              echo "deb [signed-by=/usr/share/keyrings/trivy-archive-keyring.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/trivy.list
+              sudo apt-get update -y
+              sudo apt-get install -y trivy
+          - name: Run Trivy FS Scan
+            run: trivy fs --format table -o fs-report.txt ./${{ inputs.service }}/
+          - name: Upload Trivy FS Report
+            uses: actions/upload-artifact@v4
+            with:
+                name: ${{ inputs.service }}-trivy-fs-report
+                path: fs-report.txt
+                retention-days: 1

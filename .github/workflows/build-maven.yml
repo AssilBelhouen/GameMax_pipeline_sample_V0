@@ -1,0 +1,42 @@
+name: Reusable Maven Build
+on:
+  workflow_call:
+    inputs:
+      service:
+        required: true
+        type: string
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Install Maven
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y maven
+          mvn --version
+      - name: Set up JDK 17    #ken fil self runner unable to connect
+#        run: |
+#          sudo apt-get update -y
+#          sudo apt-get install -y openjdk-17-jdk
+#          java -version
+#          echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> $GITHUB_ENV
+#sinon esta3mel hethi khir enti bil runner mta3 github
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+          check-latest: true
+      - name: Build with Maven
+        run: mvn -B verify --file ${{ inputs.service }}/pom.xml
+      - name: Set lowercase service name
+        id: lowercase_service
+        run: echo "service_name=$(echo ${{ inputs.service }} | tr '[:upper:]' '[:lower:]')" >> $GITHUB_OUTPUT
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.lowercase_service.outputs.service_name }}-jar
+          path: ${{ inputs.service }}/target/*.jar
+          retention-days: 1

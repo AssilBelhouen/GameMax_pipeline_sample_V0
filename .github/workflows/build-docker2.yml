@@ -1,0 +1,73 @@
+name: Build Docker Image
+on:
+  workflow_call:
+    inputs:
+      image_name:
+        description: 'Name Docker image'
+        required: true
+        type: string
+      image_tag:
+        description: 'Tag Docker image'
+        required: false
+        type: string
+        default: 'latest'
+      jar_file_path:
+        description: 'Path to the JAR file to include in the image'
+        required: true
+        type: string
+      push_image:
+        description: 'Whether to push the image to registry'
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      DOCKER_HUB_PASSWORD:
+        description: 'Docker Hub password'
+        required: true
+
+jobs:
+  build-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy jar to working directory
+        run: |
+              cp -r ${{ inputs.jar_file_path }}/* .
+              ls -la ./
+
+      - name: Create Dockerfile
+        run: |
+              cat > Dockerfile << EOF
+                FROM maven:3.9.6-eclipse-temurin-17 as build
+                WORKDIR /app
+                COPY pom.xml .
+                COPY src ./src
+                RUN mvn clean package -DskipTests
+
+                FROM eclipse-temurin:17-jre as production
+                WORKDIR /app
+                COPY --from=build /app/target/*jar /app/app.jar
+                EXPOSE 8080
+                CMD ["java", "-jar", "app.jar"]
+              EOF
+      - name: Show Dockerfile Verification
+        run: cat Dockerfile
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+            username: ${{ vars.DOCKERHUB_USERNAME }}
+            password: ${{ secrets.DOCKER_HUB_PASSWORD }}
+            
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ inputs.push_image }}
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/${{ inputs.image_name }}:${{ inputs.image_tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

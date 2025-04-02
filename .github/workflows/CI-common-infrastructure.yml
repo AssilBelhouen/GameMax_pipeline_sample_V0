@@ -1,0 +1,109 @@
+name: CI :Common Services(Config, Eureka, API-Gateway)
+on:
+  workflow_call: {}
+  push:
+    branches: [ 'main','basics' ]
+    paths:
+      - 'Config-Server/**'
+      - 'Eureka-Server/**'
+      - 'API-Gateway/**'
+  pull_request:
+    branches: ['basics']
+    paths:
+      - 'Config-Server/**'
+      - 'Eureka-Server/**'
+      - 'API-Gateway/**'
+  workflow_dispatch:
+
+    
+jobs:
+  Scan-Config-Server:
+    uses: ./.github/workflows/trivy-scan.yml
+    with:
+      service: Config-Server
+  Scan-Eureka-Server:
+    uses: ./.github/workflows/trivy-scan.yml
+    with:
+      service: Eureka-Server
+  Scan-API-Gateway:
+    uses: ./.github/workflows/trivy-scan.yml
+    with:
+      service: API-Gateway
+
+  build-config-server:
+    needs: Scan-Config-Server
+    uses: ./.github/workflows/build-maven.yml
+    with:
+      service: Config-Server
+  build-eureka-server:
+    needs: Scan-Eureka-Server
+    uses: ./.github/workflows/build-maven.yml
+    with:
+      service: Eureka-Server
+  build-api-gateway:
+    needs: Scan-API-Gateway
+    uses: ./.github/workflows/build-maven.yml
+    with:
+      service: API-Gateway
+
+  deploy-config-server:
+    needs: build-config-server
+    uses: ./.github/workflows/build-docker.yml
+    with:
+      image_name: config-server
+      image_tag: latest
+      jar_file_path: Config-Server
+      push_image: true
+    secrets:
+      DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+  deploy-eureka-server:
+    needs: build-eureka-server
+    uses: ./.github/workflows/build-docker.yml
+    with:
+        image_name: eureka-server
+        image_tag: latest
+        jar_file_path: Eureka-Server
+        push_image: true
+    secrets:
+        DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+  deploy-api-gateway:
+    needs: build-api-gateway
+    uses: ./.github/workflows/build-docker.yml
+    with:
+        image_name: api-gateway
+        image_tag: latest
+        jar_file_path: API-Gateway
+        push_image: true
+    secrets:
+        DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+
+  deploy2-config-server:
+          needs: build-config-server
+          uses: ./.github/workflows/build-docker2.yml
+          with:
+            image_name: config-server
+            image_tag: 2
+            jar_file_path: Config-Server
+            push_image: true
+          secrets:
+            DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+  deploy2-eureka-server:
+          needs: build-eureka-server
+          uses: ./.github/workflows/build-docker2.yml
+          with:
+              image_name: eureka-server
+              image_tag: 2
+              jar_file_path: Eureka-Server
+              push_image: true
+          secrets:
+              DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+  deploy2-api-gateway:
+          needs: build-api-gateway
+          uses: ./.github/workflows/build-docker2.yml
+          with:
+              image_name: api-gateway
+              image_tag: 2
+              jar_file_path: API-Gateway
+              push_image: true
+          secrets:
+              DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}

@@ -11,7 +11,7 @@ jobs:
   CI-user-service:
     uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
     with:
-      service: Services/user-service
+      service: user-service
       image_name: user-service
       image_tag: latest
       path: Services/user-service
@@ -19,7 +19,7 @@ jobs:
   CI-Games-service:
     uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
     with:
-      service: Services/Games-service
+      service: Games-service
       image_name: Games-service
       image_tag: latest
       path: Services/Games-service
@@ -27,7 +27,7 @@ jobs:
   CI-community-service:
     uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
     with:
-      service: Services/community-service
+      service: community-service
       image_name: community-service
       path: Services/community-service
       image_tag: latest

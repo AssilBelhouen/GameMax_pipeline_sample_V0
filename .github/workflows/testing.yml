@@ -5,6 +5,13 @@ on:
     branches: [self]  # This runs on the current branch
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+      - name: Run tests
+        run: echo "Running tests on branch ${{ github.ref }}"
   call-shared-workflow:
     uses: AssilBelhouen/testingwork/.github/workflows/shared-workflow.yml@workflows
                                               # ^^^^^^^^^^^^^^^ 

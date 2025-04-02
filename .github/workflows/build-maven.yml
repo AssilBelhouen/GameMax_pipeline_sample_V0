@@ -5,6 +5,9 @@ on:
       service:
         required: true
         type: string
+      path:
+        required: false
+        type: string
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,7 +33,7 @@ jobs:
           cache: 'maven'
           check-latest: true
       - name: Build with Maven
-        run: mvn -B verify --file ${{ inputs.service }}/pom.xml
+        run: mvn -B verify --file ${{ inputs.path|| inputs.service }}/pom.xml
       - name: Set lowercase service name
         id: lowercase_service
         run: echo "service_name=$(echo ${{ inputs.service }} | tr '[:upper:]' '[:lower:]')" >> $GITHUB_OUTPUT
@@ -38,5 +41,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.lowercase_service.outputs.service_name }}-jar
-          path: ${{ inputs.service }}/target/*.jar
+          path: ${{ inputs.path|| inputs.service }}/target/*.jar
           retention-days: 1

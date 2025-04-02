@@ -7,6 +7,7 @@ on:
 jobs:
   CI-common-infrastructure:
     uses: AssilBelhouen/testingwork/.github/workflows/CI-common-infrastructure.yml@pipeline
+    secrets: inherit
   CI-user-service:
     uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
     with:
@@ -31,4 +32,3 @@ jobs:
       path: Services/community-service
       image_tag: latest
     secrets: inherit
-    

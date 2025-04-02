@@ -1,0 +1,10 @@
+name: Feature Branch Build
+
+on:
+  workflow_call:
+  push:
+    branches: [self] 
+
+jobs:
+  call-shared-workflow:
+    uses: AssilBelhouen/testingwork/.github/workflows/test.yml@workflows

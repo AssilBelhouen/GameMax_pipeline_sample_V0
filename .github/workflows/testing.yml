@@ -2,7 +2,7 @@ name: Feature Branch Build
 
 on:
   push:
-    branches: [self]  # This runs on the current branch
+    branches: [ '*']  # This will run on the current branch
 
 jobs:
   test:
@@ -12,3 +12,5 @@ jobs:
         uses: actions/checkout@v2
       - name: Run tests
         run: echo "Running tests on branch ${{ github.ref }}"
+  call-shared-workflow:
+    uses: AssilBelhouen/testingwork/.github/workflows/shared-workflow.yml@main

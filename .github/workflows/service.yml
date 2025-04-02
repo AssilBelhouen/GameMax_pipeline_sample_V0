@@ -1,0 +1,19 @@
+name: CI :Services
+
+on:
+  push:
+    branches: [ '*']
+
+jobs:
+  CI-common-infrastructure:
+    uses: AssilBelhouen/testingwork/.github/workflows/CI-common-infrastructure.yml@pipeline
+    secrets: inherit
+  CI-user-service:
+    uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
+    with:
+      service: user-service
+      image_name: user-service
+      image_tag: latest
+      path: Services/user-service
+    secrets: inherit
+

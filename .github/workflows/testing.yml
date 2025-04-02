@@ -12,5 +12,14 @@ jobs:
         uses: actions/checkout@v2
       - name: Run tests
         run: echo "Running tests on branch ${{ github.ref }}"
-  call-shared-workflow:
-    uses: AssilBelhouen/testingwork/.github/workflows/shared-workflow.yml@workflows
+  CI-common-infrastructure:
+    uses: AssilBelhouen/testingwork/.github/workflows/CI-common-infrastructure.yml@pipeline
+  CI-user-service:
+    uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
+    with:
+      service: your-service-name
+      image_name: your-image-name
+      image_tag: your-tag
+      path: Services/your-service-name
+    secrets:
+      DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}

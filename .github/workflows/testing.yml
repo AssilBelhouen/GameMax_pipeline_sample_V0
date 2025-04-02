@@ -1,0 +1,11 @@
+name: Feature Branch Build
+
+on:
+  push:
+    branches: [self]  # This runs on the current branch
+
+jobs:
+  call-shared-workflow:
+    uses: AssilBelhouen/testingwork/.github/workflows/shared-workflow.yml@workflows
+                                              # ^^^^^^^^^^^^^^^ 
+                                              # Different filename here!

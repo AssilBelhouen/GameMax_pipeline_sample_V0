@@ -21,9 +21,29 @@ jobs:
               sudo apt-get install -y trivy
           - name: Run Trivy FS Scan
             run: trivy fs --format table -o fs-report.txt ./${{ inputs.service }}/
+
+          - name: Check for vulnerabilities
+            id: check_vulnerabilities
+            run: |
+              if grep -q "VULNERABILITIES" fs-report.txt; then
+                echo "Vulnerabilities found!"
+                echo "::set-output name=vulnerabilities_found::true"
+              else
+                echo "No vulnerabilities found."
+                echo "::set-output name=vulnerabilities_found::false"
+              fi
+          - name: Fail if vulnerabilities found
+            if: steps.check_vulnerabilities.outputs.vulnerabilities_found == 'true'
+            run: exit 1
+          - name: remove / character from service name
+            id: normalize_name
+            run: |
+              SERVICE_NAME="${{ inputs.service }}"
+              SERVICE_NAME=$(echo "$NORMALIZED_NAME" | tr '/' '-')
+              echo "SERVICE_NAME=$SERVICE_NAME" >> $GITHUB_ENV
           - name: Upload Trivy FS Report
             uses: actions/upload-artifact@v4
             with:
-                name: ${{ inputs.service }}-trivy-fs-report
+                name: ${{ steps.normalize_name.outputs.SERVICE_NAME }}-trivy-fs-report
                 path: fs-report.txt
                 retention-days: 1

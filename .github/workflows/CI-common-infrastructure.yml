@@ -1,6 +1,10 @@
 name: CI :Common Services(Config, Eureka, API-Gateway)
 on:
-  workflow_call: {}
+  workflow_call: 
+    secrets:
+      DOCKER_HUB_PASSWORD:
+        description: 'Docker Hub password'
+        required: true
   push:
     branches: [ 'main','basics' ]
     paths:

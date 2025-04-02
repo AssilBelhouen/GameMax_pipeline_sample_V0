@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: community-service
+  config:
+    import: optional:configserver:http://localhost:8888
+
+Foreign:
+  UserService:

@@ -13,6 +13,22 @@ jobs:
       service: Service/user-service
       image_name: user-service
       image_tag: latest
-      path: Services/your-service-name
+      path: Services/user-service
     secrets: inherit
-  
+  CI-Games-service:
+    uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
+    with:
+      service: Service/Games-service
+      image_name: Games-service
+      image_tag: latest
+      path: Services/Games-service
+    secrets: inherit
+  CI-community-service:
+    uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
+    with:
+      service: Service/community-service
+      image_name: community-service
+      path: Services/community-service
+      image_tag: latest
+    secrets: inherit
+    

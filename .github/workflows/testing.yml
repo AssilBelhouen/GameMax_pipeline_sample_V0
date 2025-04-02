@@ -1,4 +1,4 @@
-name: Feature Branch Build
+name: CI
 
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
     uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
     with:
       service: Games-service
-      image_name: Games-service
+      image_name: games-service
       image_tag: latest
       path: Services/Games-service
     secrets: inherit

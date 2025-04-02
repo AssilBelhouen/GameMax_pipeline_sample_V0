@@ -5,20 +5,14 @@ on:
     branches: [ '*']
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
-      - name: Run tests
-        run: echo "Running tests on branch ${{ github.ref }}"
   CI-common-infrastructure:
     uses: AssilBelhouen/testingwork/.github/workflows/CI-common-infrastructure.yml@pipeline
   CI-user-service:
     uses: AssilBelhouen/testingwork/.github/workflows/CI-services.yml@pipeline
     with:
-      service: your-service-name
-      image_name: your-image-name
-      image_tag: your-tag
+      service: Service/user-service
+      image_name: user-service
+      image_tag: latest
       path: Services/your-service-name
     secrets: inherit
+  

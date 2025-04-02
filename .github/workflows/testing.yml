@@ -21,5 +21,4 @@ jobs:
       image_name: your-image-name
       image_tag: your-tag
       path: Services/your-service-name
-    secrets:
-      DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+    secrets: inherit

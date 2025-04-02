@@ -73,13 +73,13 @@ jobs:
     if: needs.check-changes.outputs.service_changed == 'true'
     uses: ./.github/workflows/trivy-scan.yml
     with:
-      service: ${{ needs.check-changes.outputs.service_path }}
+      service: ${{ inputs.service || needs.check-changes.outputs.service_path }}
 
   Building-phase:
     needs: Scanning-phase
     uses: ./.github/workflows/build-maven.yml
     with:
-      service: ${{ needs.check-changes.outputs.service_path }}
+      service: ${{ inputs.service || needs.check-changes.outputs.service_path }}
 
   Deploying-phase:
     needs: Building-phase
@@ -87,7 +87,7 @@ jobs:
     with:
       image_name: ${{ inputs.image_name || needs.check-changes.outputs.service_path }}
       image_tag: ${{ inputs.image_tag || 'latest' }}
-      jar_file_path: ${{ needs.check-changes.outputs.service_path }}
+      jar_file_path: ${{ inputs.service }}
       push_image: true
     secrets:
       DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
@@ -98,7 +98,7 @@ jobs:
     with:
       image_name: ${{ inputs.image_name || needs.check-changes.outputs.service_path }}
       image_tag: 2
-      jar_file_path: ${{ needs.check-changes.outputs.service_path }}
+      jar_file_path: ${{ inputs.service }}
       push_image: true
     secrets:
       DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}

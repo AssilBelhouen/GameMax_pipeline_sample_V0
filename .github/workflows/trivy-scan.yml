@@ -27,10 +27,10 @@ jobs:
             run: |
               if grep -q "VULNERABILITIES" fs-report.txt; then
                 echo "Vulnerabilities found!"
-                echo "::set-output name=vulnerabilities_found::true"
+                echo "vulnerabilities_found=true" >> $GITHUB_OUTPUT
               else
                 echo "No vulnerabilities found."
-                echo "::set-output name=vulnerabilities_found::false"
+                echo "vulnerabilities_found=false" >> $GITHUB_OUTPUT
               fi
           - name: Fail if vulnerabilities found
             if: steps.check_vulnerabilities.outputs.vulnerabilities_found == 'true'
@@ -39,11 +39,13 @@ jobs:
             id: normalize_name
             run: |
               SERVICE_NAME="${{ inputs.service }}"
-              SERVICE_NAME=$(echo "$NORMALIZED_NAME" | tr '/' '-')
-              echo "SERVICE_NAME=$SERVICE_NAME" >> $GITHUB_ENV
+              SERVICE_NAME=$(echo "$SERVICE_NAME" | tr '/' '-')
+              UNIQUE_SUFFIX=$(date +%s)
+              echo "normalized_name=${NORMALIZED_NAME}-${UNIQUE_SUFFIX}" >> $GITHUB_OUTPUT
           - name: Upload Trivy FS Report
             uses: actions/upload-artifact@v4
             with:
-                name: ${{ steps.normalize_name.outputs.SERVICE_NAME }}-trivy-fs-report
+                name: ${{ steps.normalize_name.outputs.service_name }}-trivy-fs-report
                 path: fs-report.txt
                 retention-days: 1
+                overwrite: true

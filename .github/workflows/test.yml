@@ -3,7 +3,7 @@ name: Debug Workflow
 on:
   push:
     branches:
-      - '*'  # Trigger on ansy branch
+      - '*'  # Trigger on asy branch
 
 jobs:
   debug:

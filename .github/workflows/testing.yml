@@ -2,7 +2,7 @@ name: Feature Branch Build
 
 on:
   push:
-    branches: [ '*']  # This will run on the current branch
+    branches: [ '*']
 
 jobs:
   test:
